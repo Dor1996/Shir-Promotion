@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>הפתעה לשיר 🎉</title>
+  <style>
+    :root{
+      --bg1:#ff9a9e; --bg2:#fad0c4;
+      --card:#ffffff; --shadow: rgba(0,0,0,.18);
+      --btn1:#2f80ed; --btn2:#9b51e0; --btn3:#ff3b30;
+      --txt:#1b1b1b;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; height:100vh; overflow:hidden;
+      font-family: Arial, sans-serif;
+      color:var(--txt);
+      background: linear-gradient(135deg,var(--bg1),var(--bg2));
+      display:flex; align-items:center; justify-content:center;
+    }
+    canvas{
+      position:fixed; inset:0; pointer-events:none; z-index:0;
+    }
+    .card{
+      position:relative;
+      z-index:2;
+      width:min(620px, 92vw);
+      background:var(--card);
+      border-radius:22px;
+      padding:26px 20px;
+      box-shadow: 0 14px 30px var(--shadow);
+      text-align:center;
+    }
+    h1{margin:0 0 10px; font-size:28px; line-height:1.25}
+    p{margin:10px 0 0; font-size:16px; opacity:.95; line-height:1.5}
+    .badge{
+      display:inline-block;
+      background: rgba(255, 105, 180, 0.16);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+    .btns{
+      margin-top:18px;
+      display:flex; gap:12px;
+      align-items:center; justify-content:center;
+      flex-wrap:wrap;
+      position:relative;
+      min-height:160px;
+    }
+    button{
+      border:0; cursor:pointer;
+      border-radius:999px;
+      padding:12px 16px;
+      font-size:15px;
+      font-weight:800;
+      box-shadow: 0 10px 20px rgba(0,0,0,.12);
+      transition: transform .08s ease;
+      user-select:none;
+      max-width: 92%;
+      white-space: normal;
+      line-height: 1.25;
+    }
+    button:active{ transform: scale(.98); }
+
+    #opt1{ background:var(--btn1); color:#fff; }
+    #opt2{ background:var(--btn2); color:#fff; }
+
+    /* הכפתור הבורח */
+    #opt3{
+      background:var(--btn3); color:#fff;
+      position:fixed; /* כדי שיוכל לברוח בכל המסך */
+      left:50%; top: calc(50% + 140px);
+      transform: translateX(-50%);
+      z-index: 3;
+    }
+
+    .row{ margin-top:16px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
+
+    .musicBtn{
+      background:#111; color:#fff;
+      font-weight:900;
+    }
+
+    .hidden{ display:none !important; }
+
+    img{
+      width:min(360px, 80vw);
+      border-radius:16px;
+      margin-top:14px;
+      box-shadow: 0 12px 24px rgba(0,0,0,.15);
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="hearts"></canvas>
+
+<div class="card" id="screenQuestion">
+  <h1 id="headline">שירררר 💥</h1>
+  <div class="badge">הודעה רשמית: קודמת בעבודה 🎉</div>
+  <p id="message">
+    אהבה שלי, לכבוד הקידום שלך מגיע לך פינוק לבחירה מתנת,<br>
+    <b>מאמי הגשמת חלומות בע״מ</b> ✨
+  </p>
+
+  <div class="btns">
+    <button id="opt1">🍣 מסעדת סושי + בר + סיבוב בטיילת</button>
+    <button id="opt2">🎡 יום כיף שילוב אטרקציות</button>
+  </div>
+
+  <!-- הכפתור הבורח נמצא מחוץ לקופסה בכוונה (position:fixed) -->
+  <button id="opt3">🍝 ארוחת שף איטלקי ע״י דור<br>מנהל הגשמת חלומות בע״מ</button>
+
+  <div class="row">
+    <button class="musicBtn" id="musicToggle">הפעל מוזיקה 🎶</button>
+  </div>
+</div>
+
+<div class="card hidden" id="screenChoice">
+  <h1 id="choiceTitle">יששש! 🎉💖</h1>
+  <p id="choiceText"></p>
+  <img id="choiceGif" alt="gif" src="https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif" />
+  <div class="row">
+    <button id="replayBtn">עוד פעם 😈</button>
+  </div>
+</div>
+
+<!-- 🎵 מוזיקה: החלף ל-song.mp3 כשיש לך קובץ חוקי במחשב/באתר -->
+<audio id="bgm" preload="auto" loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/02/23/audio_7a7f8e61d6.mp3?filename=romantic-11223.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  // ========= אפשר לשנות שם/כותרת לפי קישור ?name=שיר =========
+  const params = new URLSearchParams(location.search);
+  const name = params.get("name");
+  const safeName = (name && name.trim().length <= 20) ? name.trim() : "שיר";
+  document.getElementById("headline").textContent = safeName + " 💥";
+
+  // ========= מסכים =========
+  const screenQuestion = document.getElementById("screenQuestion");
+  const screenChoice = document.getElementById("screenChoice");
+
+  const opt1 = document.getElementById("opt1");
+  const opt2 = document.getElementById("opt2");
+  const opt3 = document.getElementById("opt3");
+
+  const choiceTitle = document.getElementById("choiceTitle");
+  const choiceText = document.getElementById("choiceText");
+  const choiceGif = document.getElementById("choiceGif");
+
+  function showChoice(kind){
+    screenQuestion.classList.add("hidden");
+    screenChoice.classList.remove("hidden");
+
+    // פיצוץ לבבות
+    for(let i=0;i<55;i++) spawnHeart(true);
+
+    if(kind === 1){
+      choiceTitle.textContent = "בחירה של ווינרית 🏆🍣";
+      choiceText.innerHTML = `${safeName}, סושי + בר + טיילת — מושלם.<br>אני סוגר לנו את זה כמו מקצוען (מנכ״ל: דור 😌)`;
+      choiceGif.src = "https://media.giphy.com/media/3o6Zt481isNVuQI1l6/giphy.gif";
+    }else if(kind === 2){
+      choiceTitle.textContent = "יום כיף? את בוסית אמיתית 🎡🔥";
+      choiceText.innerHTML = `${safeName}, יום כיף עם אטרקציות — זה בדיוק הוייב!<br>אני דואג לתכנון, את רק מגיעה ומנצחת.`;
+      choiceGif.src = "https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif";
+    }else{
+      // אם איכשהו תצליח לתפוס את הבורח 😈
+      choiceTitle.textContent = "אוקיי… תפסנו אותו?! 🍝😳";
+      choiceText.innerHTML = `${safeName}, ארוחת שף איטלקי בבית ע״י דור…<br>רק שתדעי: זה מסוכן כי אני עלול להתלהב מדי 😅`;
+      choiceGif.src = "https://media.giphy.com/media/26gsjCZpPolPr3sBy/giphy.gif";
+    }
+  }
+
+  opt1.addEventListener("click", () => showChoice(1));
+  opt2.addEventListener("click", () => showChoice(2));
+  opt3.addEventListener("click", () => showChoice(3));
+
+  document.getElementById("replayBtn").addEventListener("click", () => {
+    // תיקון הבאג: מחזירים את הכפתור הבורח למיקום התחלתי ומציגים הכל מחדש
+    screenChoice.classList.add("hidden");
+    screenQuestion.classList.remove("hidden");
+    resetEvasiveButton();
+  });
+
+  // ========= כפתור בורח "חכם" בהתאם לכיוון העכבר =========
+  function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+  function resetEvasiveButton(){
+    opt3.style.left = "50%";
+    opt3.style.top  = "calc(50% + 140px)";
+    opt3.style.transform = "translateX(-50%)";
+  }
+  resetEvasiveButton();
+
+  function moveAwayFromPointer(clientX, clientY){
+    const rect = opt3.getBoundingClientRect();
+    const btnX = rect.left + rect.width/2;
+    const btnY = rect.top + rect.height/2;
+
+    // וקטור מהעכבר לכפתור
+    let dx = btnX - clientX;
+    let dy = btnY - clientY;
+
+    // אם העכבר ממש על הכפתור, תן דחיפה אקראית
+    if(Math.abs(dx) < 1 && Math.abs(dy) < 1){
+      dx = (Math.random() - 0.5);
+      dy = (Math.random() - 0.5);
+    }
+
+    // נרמול + קפיצה (כמה לברוח)
+    const len = Math.hypot(dx, dy) || 1;
+    dx /= len; dy /= len;
+
+    const jump = 220; // עוצמת בריחה בפיקסלים (אפשר לשנות)
+    let newX = rect.left + dx * jump;
+    let newY = rect.top  + dy * jump;
+
+    // גבולות מסך
+    const pad = 14;
+    newX = clamp(newX, pad, window.innerWidth  - rect.width  - pad);
+    newY = clamp(newY, pad, window.innerHeight - rect.height - pad);
+
+    opt3.style.transform = "translateX(0)";
+    opt3.style.left = newX + "px";
+    opt3.style.top  = newY + "px";
+  }
+
+  opt3.addEventListener("mouseenter", (e) => moveAwayFromPointer(e.clientX, e.clientY));
+  opt3.addEventListener("mousemove",  (e) => moveAwayFromPointer(e.clientX, e.clientY));
+
+  // מובייל: בריחה בנגיעה
+  opt3.addEventListener("touchstart", (e) => {
+    e.preventDefault();
+    const t = e.touches[0];
+    moveAwayFromPointer(t.clientX, t.clientY);
+  }, {passive:false});
+
+  // ========= מוזיקה =========
+  const bgm = document.getElementById("bgm");
+  const musicToggle = document.getElementById("musicToggle");
+  let musicOn = false;
+
+  async function toggleMusic() {
+    try{
+      if(!musicOn){
+        await bgm.play();
+        musicOn = true;
+        musicToggle.textContent = "כבה מוזיקה 🔇";
+      }else{
+        bgm.pause();
+        musicOn = false;
+        musicToggle.textContent = "הפעל מוזיקה 🎶";
+      }
+    }catch(e){
+      alert("הדפדפן חסם הפעלה אוטומטית. לחצי שוב 🙂");
+    }
+  }
+  musicToggle.addEventListener("click", toggleMusic);
+
+  // ========= לבבות (תיקון מלא לגובה המסך) =========
+  const canvas = document.getElementById("hearts");
+  const ctx = canvas.getContext("2d");
+
+  let w=0, h=0, dpr=1;
+  function resize(){
+    dpr = window.devicePixelRatio || 1;
+    w = window.innerWidth;
+    h = window.innerHeight;
+
+    canvas.width  = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    canvas.style.width  = w + "px";
+    canvas.style.height = h + "px";
+
+    // מציירים בקואורדינטות של CSS פיקסלים
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  const hearts = [];
+  function rand(min, max){ return Math.random()*(max-min)+min; }
+
+  function drawHeart(x, y, size, rot, alpha){
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.globalAlpha = alpha;
+
+    ctx.beginPath();
+    const s = size;
+    ctx.moveTo(0, s*0.35);
+    ctx.bezierCurveTo(0, 0, -s*0.5, 0, -s*0.5, s*0.35);
+    ctx.bezierCurveTo(-s*0.5, s*0.75, 0, s*0.95, 0, s*1.2);
+    ctx.bezierCurveTo(0, s*0.95, s*0.5, s*0.75, s*0.5, s*0.35);
+    ctx.bezierCurveTo(s*0.5, 0, 0, 0, 0, s*0.35);
+    ctx.closePath();
+
+    const g = ctx.createLinearGradient(-s, 0, s, s*1.2);
+    g.addColorStop(0, "rgba(255, 0, 122, 0.85)");
+    g.addColorStop(1, "rgba(255, 105, 180, 0.75)");
+    ctx.fillStyle = g;
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function spawnHeart(burst=false){
+    const size = rand(10, 22);
+    hearts.push({
+      x: rand(0, w),
+      y: burst ? rand(h*0.35, h*0.65) : (h + size + rand(0, 80)),
+      vy: burst ? rand(-6, -2) : rand(-2.4, -0.9),
+      vx: rand(-0.7, 0.7),
+      rot: rand(-0.7, 0.7),
+      vr: rand(-0.02, 0.02),
+      alpha: rand(0.35, 0.9),
+      life: burst ? rand(55, 95) : rand(260, 420),
+      size
+    });
+  }
+
+  // לבבות בסיסיים
+  for(let i=0;i<36;i++) spawnHeart(false);
+
+  function tick(){
+    ctx.clearRect(0,0,w,h);
+
+    if(Math.random() < 0.14) spawnHeart(false);
+
+    for(let i=hearts.length-1;i>=0;i--){
+      const Hh = hearts[i];
+      Hh.x += Hh.vx;
+      Hh.y += Hh.vy;
+      Hh.rot += Hh.vr;
+      Hh.life -= 1;
+
+      // סחיפה עדינה
+      Hh.vx += Math.sin((Date.now()/700) + i) * 0.006;
+
+      drawHeart(Hh.x, Hh.y, Hh.size, Hh.rot, Hh.alpha);
+
+      if(Hh.life <= 0 || Hh.y < -120){
+        hearts.splice(i,1);
+      }
+    }
+
+    requestAnimationFrame(tick);
+  }
+  tick();
+</script>
+
+</body>
+</html>
